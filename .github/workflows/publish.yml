@@ -22,7 +22,7 @@ jobs:
 
       - name: Install dependencies and verify
         run: |
-          uv venv
+          uv venv --clear
           uv pip install -e ".[dev]"
           .venv/bin/pytest -v
           .venv/bin/ruff check src tests
