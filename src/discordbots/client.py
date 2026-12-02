@@ -19,7 +19,6 @@ from .discord_py import (
 )
 from .errors import DiscordBotsError
 from .http import DEFAULT_API_BASE_URL, DEFAULT_TIMEOUT_S, AsyncHttpClient, HttpClient
-from .public import AsyncPublicDirectoryClient, PublicDirectoryClient
 from .types import (
     AuthHeaderType,
     BotCommand,
@@ -161,7 +160,7 @@ class _BaseDiscordBots:
 
 
 class DiscordBots(_BaseDiscordBots):
-    """Synchronous DiscordBots.in Bot API and public directory client."""
+    """Synchronous DiscordBots.in Bot API client."""
 
     def __init__(
         self,
@@ -170,12 +169,10 @@ class DiscordBots(_BaseDiscordBots):
         bot_id: str | None = None,
         client: Any = None,
         base_url: str | None = None,
-        public_base_url: str | None = None,
         auth_header: AuthHeaderType = "bearer",
         timeout: float = DEFAULT_TIMEOUT_S,
         user_agent: str | None = None,
         http_client: httpx.Client | None = None,
-        public_http_client: httpx.Client | None = None,
     ) -> None:
         super().__init__(api_key, bot_id=bot_id, client=client)
         self._http = HttpClient(
@@ -186,19 +183,9 @@ class DiscordBots(_BaseDiscordBots):
             user_agent=user_agent,
             client=http_client,
         )
-        self.directory = PublicDirectoryClient(
-            base_url=public_base_url,
-            timeout=timeout,
-            http_client=public_http_client,
-        )
-
-    @property
-    def public(self) -> PublicDirectoryClient:
-        return self.directory
 
     def close(self) -> None:
         self._http.close()
-        self.directory.close()
 
     def __enter__(self) -> DiscordBots:
         return self
@@ -318,7 +305,7 @@ class DiscordBots(_BaseDiscordBots):
 
 
 class AsyncDiscordBots(_BaseDiscordBots):
-    """Asynchronous DiscordBots.in Bot API and public directory client."""
+    """Asynchronous DiscordBots.in Bot API client."""
 
     def __init__(
         self,
@@ -327,12 +314,10 @@ class AsyncDiscordBots(_BaseDiscordBots):
         bot_id: str | None = None,
         client: Any = None,
         base_url: str | None = None,
-        public_base_url: str | None = None,
         auth_header: AuthHeaderType = "bearer",
         timeout: float = DEFAULT_TIMEOUT_S,
         user_agent: str | None = None,
         http_client: httpx.AsyncClient | None = None,
-        public_http_client: httpx.AsyncClient | None = None,
     ) -> None:
         super().__init__(api_key, bot_id=bot_id, client=client)
         self._http = AsyncHttpClient(
@@ -343,19 +328,9 @@ class AsyncDiscordBots(_BaseDiscordBots):
             user_agent=user_agent,
             client=http_client,
         )
-        self.directory = AsyncPublicDirectoryClient(
-            base_url=public_base_url,
-            timeout=timeout,
-            http_client=public_http_client,
-        )
-
-    @property
-    def public(self) -> AsyncPublicDirectoryClient:
-        return self.directory
 
     async def aclose(self) -> None:
         await self._http.aclose()
-        await self.directory.aclose()
 
     async def __aenter__(self) -> AsyncDiscordBots:
         return self

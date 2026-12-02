@@ -25,11 +25,6 @@ from .http import (
     HttpClient,
     parse_rate_limit_headers,
 )
-from .public import (
-    DEFAULT_PUBLIC_BASE_URL,
-    AsyncPublicDirectoryClient,
-    PublicDirectoryClient,
-)
 from .types import (
     BotCategory,
     BotCommand,
@@ -38,11 +33,7 @@ from .types import (
     BotProfileData,
     BotVoteStats,
     BotVoteWebhookPayload,
-    DirectoryListOptions,
     DiscordBotsWebhookPayload,
-    PaginatedDirectoryResponse,
-    PublicBot,
-    PublicServer,
     RateLimitInfo,
     ServerVoteWebhookPayload,
     SyncCommandsResult,
@@ -66,18 +57,16 @@ from .webhooks import (
     verify_webhook_timestamp,
 )
 
-__version__ = "1.0.6"
+__version__ = "1.0.7"
 
 __all__ = [
     "__version__",
     "DEFAULT_API_BASE_URL",
-    "DEFAULT_PUBLIC_BASE_URL",
     "DEFAULT_TIMEOUT_S",
     "AsyncAutoPosterHandle",
     "AsyncDiscordBots",
     "AsyncDiscordBotsClient",
     "AsyncHttpClient",
-    "AsyncPublicDirectoryClient",
     "BotCategory",
     "BotCommand",
     "BotOwner",
@@ -85,17 +74,12 @@ __all__ = [
     "BotProfileData",
     "BotVoteStats",
     "BotVoteWebhookPayload",
-    "DirectoryListOptions",
     "DiscordBots",
     "DiscordBotsApiError",
     "DiscordBotsClient",
     "DiscordBotsError",
     "DiscordBotsWebhookPayload",
     "HttpClient",
-    "PaginatedDirectoryResponse",
-    "PublicBot",
-    "PublicDirectoryClient",
-    "PublicServer",
     "RateLimitError",
     "RateLimitInfo",
     "ServerVoteWebhookPayload",

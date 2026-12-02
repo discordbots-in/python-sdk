@@ -1,6 +1,6 @@
 # discordbots-sdk
 
-Official Python SDK for [DiscordBots.in](https://discordbots.in) — Bot API (sync & async), Public Directory, `discord.py` integration, and Webhook verification.
+Official Python SDK for [DiscordBots.in](https://discordbots.in) — Bot API (sync & async), `discord.py` integration, and Webhook verification.
 
 ## Installation
 
@@ -23,7 +23,7 @@ Requires **Python 3.9+**.
 
 | Import | Purpose |
 | --- | --- |
-| `discordbots` | `DiscordBots`, `AsyncDiscordBots`, `PublicDirectoryClient`, `AsyncPublicDirectoryClient`, errors, and types |
+| `discordbots` | `DiscordBots`, `AsyncDiscordBots`, errors, and types |
 | `discordbots.webhooks` | Standalone `WebhookHandler` (sync, async, and raw ASGI) |
 | `discordbots.webhooks.fastapi` | FastAPI / Starlette webhook handler and router helper |
 | `discordbots.webhooks.flask` | Flask webhook view |
@@ -119,24 +119,6 @@ You can also manually post or stop the auto-poster at any time:
 await sdk.post_stats(bot)
 poster.stop()
 ```
-
----
-
-## Public Directory
-
-Browse public bots, servers, and categories without an API key:
-
-```python
-from discordbots import PublicDirectoryClient
-
-with PublicDirectoryClient() as directory:
-    bots = directory.get_bots(search="music", page=1, limit=10)
-    bot = directory.get_bot("932627636079976489")
-    servers = directory.get_servers(sort="votes")
-    categories = directory.get_categories()
-```
-
-*(Also available on an authenticated instance via `sdk.directory`, and asynchronously via `AsyncPublicDirectoryClient`.)*
 
 ---
 

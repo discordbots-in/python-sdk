@@ -22,10 +22,11 @@ jobs:
 
       - name: Install dependencies and verify
         run: |
-          uv pip install --system -e ".[dev]"
-          pytest -v
-          ruff check src tests
-          mypy src
+          uv venv
+          uv pip install -e ".[dev]"
+          .venv/bin/pytest -v
+          .venv/bin/ruff check src tests
+          .venv/bin/mypy src
 
       - name: Build sdist and wheel
         run: uv build

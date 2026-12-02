@@ -10,7 +10,7 @@ from .types import AuthHeaderType, RateLimitInfo
 
 DEFAULT_API_BASE_URL = "https://api.discordbots.in/api/v1"
 DEFAULT_TIMEOUT_S = 10.0
-SDK_VERSION = "1.0.6"
+SDK_VERSION = "1.0.7"
 
 
 def parse_rate_limit_headers(headers: httpx.Headers | Mapping[str, str]) -> RateLimitInfo | None:
