@@ -297,6 +297,19 @@ class UpdateStatsResult:
 
 
 @dataclass(frozen=True)
+class HeartbeatResult:
+    discordbot_id: str
+    status: str
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> HeartbeatResult:
+        return cls(
+            discordbot_id=_as_str(data.get("discordbotId") or data.get("discordbot_id")),
+            status=_as_str(data.get("status")),
+        )
+
+
+@dataclass(frozen=True)
 class WebhookVoter:
     id: str
     discord_id: str

@@ -212,3 +212,60 @@ async def test_async_sync_commands() -> None:
     assert res.count == 2
     assert res.commands[0].category == "Music"
     assert res.commands[1].name == "skip"
+
+
+def test_sync_heartbeat() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json={"discordbotId": "123456789012345678", "status": "online"},
+        )
+
+    monitor_client = httpx.Client(transport=_mock_transport(handler))
+    with DiscordBots("secret-key", monitor_http_client=monitor_client) as sdk:
+        res = sdk.heartbeat()
+        assert res.discordbot_id == "123456789012345678"
+        assert res.status == "online"
+
+        handle = sdk.start_heartbeat(send_on_start=False)
+        assert handle.is_running is True
+        beat_res = handle.beat_now()
+        assert beat_res.status == "online"
+        handle.stop()
+        assert handle.is_running is False
+
+    assert len(seen) == 2
+    assert seen[0].method == "POST"
+    assert str(seen[0].url) == "https://bot-monitor.discordbots.in/api/v1/heartbeat"
+    assert seen[0].headers["Authorization"] == "Bearer secret-key"
+
+
+async def test_async_heartbeat() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json={"discordbotId": "123456789012345678", "status": "online"},
+        )
+
+    monitor_client = httpx.AsyncClient(transport=_mock_transport(handler))
+    async with AsyncDiscordBots(
+        "secret-key", auth_header="x-api-key", monitor_http_client=monitor_client
+    ) as sdk:
+        res = await sdk.heartbeat()
+        assert res.discordbot_id == "123456789012345678"
+        assert res.status == "online"
+
+        handle = sdk.start_heartbeat(send_on_start=False)
+        assert handle.is_running is True
+        beat_res = await handle.beat_now()
+        assert beat_res.status == "online"
+        handle.stop()
+        assert handle.is_running is False
+
+    assert seen[0].headers["x-api-key"] == "secret-key"

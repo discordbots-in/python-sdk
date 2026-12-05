@@ -18,8 +18,13 @@ from .errors import (
     RateLimitError,
     WebhookVerificationError,
 )
+from .heartbeat import (
+    AsyncHeartbeatHandle,
+    SyncHeartbeatHandle,
+)
 from .http import (
     DEFAULT_API_BASE_URL,
+    DEFAULT_MONITOR_BASE_URL,
     DEFAULT_TIMEOUT_S,
     AsyncHttpClient,
     HttpClient,
@@ -34,6 +39,7 @@ from .types import (
     BotVoteStats,
     BotVoteWebhookPayload,
     DiscordBotsWebhookPayload,
+    HeartbeatResult,
     RateLimitInfo,
     ServerVoteWebhookPayload,
     SyncCommandsResult,
@@ -57,15 +63,17 @@ from .webhooks import (
     verify_webhook_timestamp,
 )
 
-__version__ = "1.0.7"
+__version__ = "1.0.8"
 
 __all__ = [
     "__version__",
     "DEFAULT_API_BASE_URL",
+    "DEFAULT_MONITOR_BASE_URL",
     "DEFAULT_TIMEOUT_S",
     "AsyncAutoPosterHandle",
     "AsyncDiscordBots",
     "AsyncDiscordBotsClient",
+    "AsyncHeartbeatHandle",
     "AsyncHttpClient",
     "BotCategory",
     "BotCommand",
@@ -79,12 +87,14 @@ __all__ = [
     "DiscordBotsClient",
     "DiscordBotsError",
     "DiscordBotsWebhookPayload",
+    "HeartbeatResult",
     "HttpClient",
     "RateLimitError",
     "RateLimitInfo",
     "ServerVoteWebhookPayload",
     "SyncAutoPosterHandle",
     "SyncCommandsResult",
+    "SyncHeartbeatHandle",
     "TestWebhookPayload",
     "TestWebhookTarget",
     "UpdateStatsInput",

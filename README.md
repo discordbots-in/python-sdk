@@ -122,6 +122,27 @@ poster.stop()
 
 ---
 
+## Bot Heartbeat (Monitor)
+
+Send heartbeats to `https://bot-monitor.discordbots.in/api/v1/heartbeat` using the same Bot API key (expected every 60s):
+
+```python
+# One-shot heartbeat
+res = await sdk.heartbeat()
+print(res.discordbot_id, res.status)  # "online"
+
+# Or run automatically every 60 seconds
+hb = sdk.start_heartbeat(
+    on_heartbeat=lambda r: print(f"Heartbeat OK: {r.status}"),
+    on_error=lambda err: print(f"Heartbeat failed: {err}"),
+)
+
+# Stop when shutting down
+hb.stop()
+```
+
+---
+
 ## Webhooks
 
 All webhook handlers verify `X-Webhook-Signature-256` (HMAC-SHA256 over the raw body), validate `X-Webhook-Timestamp` (5-minute replay window), and support `Authorization` header fallback.

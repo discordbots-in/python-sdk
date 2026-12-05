@@ -18,11 +18,23 @@ from .discord_py import (
     is_discord_py_client,
 )
 from .errors import DiscordBotsError
-from .http import DEFAULT_API_BASE_URL, DEFAULT_TIMEOUT_S, AsyncHttpClient, HttpClient
+from .heartbeat import (
+    DEFAULT_HEARTBEAT_INTERVAL_S,
+    AsyncHeartbeatHandle,
+    SyncHeartbeatHandle,
+)
+from .http import (
+    DEFAULT_API_BASE_URL,
+    DEFAULT_MONITOR_BASE_URL,
+    DEFAULT_TIMEOUT_S,
+    AsyncHttpClient,
+    HttpClient,
+)
 from .types import (
     AuthHeaderType,
     BotCommand,
     BotProfileData,
+    HeartbeatResult,
     SyncCommandsResult,
     UpdateStatsInput,
     UpdateStatsResult,
@@ -169,10 +181,12 @@ class DiscordBots(_BaseDiscordBots):
         bot_id: str | None = None,
         client: Any = None,
         base_url: str | None = None,
+        monitor_base_url: str | None = None,
         auth_header: AuthHeaderType = "bearer",
         timeout: float = DEFAULT_TIMEOUT_S,
         user_agent: str | None = None,
         http_client: httpx.Client | None = None,
+        monitor_http_client: httpx.Client | None = None,
     ) -> None:
         super().__init__(api_key, bot_id=bot_id, client=client)
         self._http = HttpClient(
@@ -183,9 +197,18 @@ class DiscordBots(_BaseDiscordBots):
             user_agent=user_agent,
             client=http_client,
         )
+        self._monitor_http = HttpClient(
+            base_url=monitor_base_url or DEFAULT_MONITOR_BASE_URL,
+            api_key=api_key,
+            auth_header=auth_header,
+            timeout=timeout,
+            user_agent=user_agent,
+            client=monitor_http_client,
+        )
 
     def close(self) -> None:
         self._http.close()
+        self._monitor_http.close()
 
     def __enter__(self) -> DiscordBots:
         return self
@@ -303,6 +326,28 @@ class DiscordBots(_BaseDiscordBots):
             on_error=on_error,
         )
 
+    def heartbeat(self, *, timeout: float | None = None) -> HeartbeatResult:
+        """Send a bot heartbeat to the DiscordBots.in monitor service."""
+        data = self._monitor_http.post("/heartbeat", require_auth=True, timeout=timeout)
+        return HeartbeatResult.from_dict(data if isinstance(data, Mapping) else {})
+
+    def start_heartbeat(
+        self,
+        *,
+        interval_seconds: float = DEFAULT_HEARTBEAT_INTERVAL_S,
+        send_on_start: bool = True,
+        on_heartbeat: Callable[[HeartbeatResult], Any] | None = None,
+        on_error: Callable[[Exception], Any] | None = None,
+    ) -> SyncHeartbeatHandle:
+        """Start a background thread sending heartbeats every 60s."""
+        return SyncHeartbeatHandle(
+            self.heartbeat,
+            interval_seconds=interval_seconds,
+            send_on_start=send_on_start,
+            on_heartbeat=on_heartbeat,
+            on_error=on_error,
+        )
+
 
 class AsyncDiscordBots(_BaseDiscordBots):
     """Asynchronous DiscordBots.in Bot API client."""
@@ -314,10 +359,12 @@ class AsyncDiscordBots(_BaseDiscordBots):
         bot_id: str | None = None,
         client: Any = None,
         base_url: str | None = None,
+        monitor_base_url: str | None = None,
         auth_header: AuthHeaderType = "bearer",
         timeout: float = DEFAULT_TIMEOUT_S,
         user_agent: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        monitor_http_client: httpx.AsyncClient | None = None,
     ) -> None:
         super().__init__(api_key, bot_id=bot_id, client=client)
         self._http = AsyncHttpClient(
@@ -328,9 +375,18 @@ class AsyncDiscordBots(_BaseDiscordBots):
             user_agent=user_agent,
             client=http_client,
         )
+        self._monitor_http = AsyncHttpClient(
+            base_url=monitor_base_url or DEFAULT_MONITOR_BASE_URL,
+            api_key=api_key,
+            auth_header=auth_header,
+            timeout=timeout,
+            user_agent=user_agent,
+            client=monitor_http_client,
+        )
 
     async def aclose(self) -> None:
         await self._http.aclose()
+        await self._monitor_http.aclose()
 
     async def __aenter__(self) -> AsyncDiscordBots:
         return self
@@ -452,6 +508,29 @@ class AsyncDiscordBots(_BaseDiscordBots):
             bot_id=bot_id,
             post_on_start=post_on_start,
             on_posted=on_posted,
+            on_error=on_error,
+        )
+
+    async def heartbeat(self, *, timeout: float | None = None) -> HeartbeatResult:
+        """Send a bot heartbeat to the DiscordBots.in monitor service."""
+        data = await self._monitor_http.post("/heartbeat", require_auth=True, timeout=timeout)
+        return HeartbeatResult.from_dict(data if isinstance(data, Mapping) else {})
+
+    def start_heartbeat(
+        self,
+        *,
+        interval_seconds: float = DEFAULT_HEARTBEAT_INTERVAL_S,
+        send_on_start: bool = True,
+        on_heartbeat: Callable[[HeartbeatResult], Any] | None = None,
+        on_error: Callable[[Exception], Any] | None = None,
+    ) -> AsyncHeartbeatHandle:
+        """Start an asyncio background task sending heartbeats every 60s."""
+        return AsyncHeartbeatHandle(
+            self.heartbeat,
+            client=self._dpy_client,
+            interval_seconds=interval_seconds,
+            send_on_start=send_on_start,
+            on_heartbeat=on_heartbeat,
             on_error=on_error,
         )
 
